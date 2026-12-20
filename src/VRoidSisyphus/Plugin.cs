@@ -14,7 +14,7 @@ namespace VRoidSisyphus
     {
         public const string Guid = "vroidsisyphus.avatar";
         public const string Name = "VRoid Sisyphus";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         internal static ManualLogSource Log;
         internal static Config Cfg;
@@ -166,7 +166,7 @@ namespace VRoidSisyphus
                 try
                 {
                     var model = VrmBuilder.Build(asset);
-                    drivers[anim] = new AvatarDriver(anim, model, Plugin.Cfg);
+                    drivers[anim] = new AvatarDriver(anim, model, asset, Plugin.Cfg);
                     Notify("VRoid Sisyphus: " + (asset.Title ?? Path.GetFileNameWithoutExtension(asset.Path)) + " loaded", 4f);
                 }
                 catch (Exception e)
@@ -246,6 +246,13 @@ namespace VRoidSisyphus
             {
                 ReloadAll();
                 Notify("VRoid Sisyphus: reloading avatar...", 2f);
+            }
+            if (KeyInput.Pressed(Plugin.Cfg.ShadingKey) && asset != null)
+            {
+                var next = (ShadingMode)(((int)asset.Shading + 1) % 3);
+                var map = asset.SwitchShading(next);
+                foreach (var d in drivers.Values) { d.UseShading(map); d.LogDiagnostics("F6, shading " + next); }
+                Notify("VRoid Sisyphus: shading " + next + " (report written to BepInEx/LogOutput.log)", 4f);
             }
             if (KeyInput.Pressed(Plugin.Cfg.NextAvatarKey))
             {

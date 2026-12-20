@@ -18,6 +18,7 @@ namespace VRoidSisyphus
         readonly ConfigEntry<KeyCode> toggleKey;
         readonly ConfigEntry<KeyCode> reloadKey;
         readonly ConfigEntry<KeyCode> nextAvatarKey;
+        readonly ConfigEntry<KeyCode> shadingKey;
         readonly ConfigEntry<bool> showMessages;
 
         public Config(ConfigFile f)
@@ -46,6 +47,7 @@ namespace VRoidSisyphus
 
             toggleKey = f.Bind("Keys", "ToggleAvatar", KeyCode.F9, "Switch between the avatar and the original Sisyphus.");
             reloadKey = f.Bind("Keys", "ReloadAvatar", KeyCode.F8, "Reload the .vrm file (and this config) without restarting the game.");
+            shadingKey = f.Bind("Keys", "CycleShading", KeyCode.F6, "Try the next shading mode (Lit, Unlit, CopySisyphusMaterial) and write a diagnostics report to BepInEx/LogOutput.log.");
             nextAvatarKey = f.Bind("Keys", "NextAvatar", KeyCode.F7, "Cycle through the .vrm files in the VRoidAvatars folder.");
         }
 
@@ -61,6 +63,7 @@ namespace VRoidSisyphus
         public string BoneOverrides { get { return boneOverrides.Value; } }
         public KeyCode ToggleKey { get { return toggleKey.Value; } }
         public KeyCode ReloadKey { get { return reloadKey.Value; } }
+        public KeyCode ShadingKey { get { return shadingKey.Value; } }
         public KeyCode NextAvatarKey { get { return nextAvatarKey.Value; } }
         public bool ShowMessages { get { return showMessages.Value; } }
     }

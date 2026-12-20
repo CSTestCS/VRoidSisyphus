@@ -19,6 +19,38 @@ namespace VRoidSisyphus
         public readonly List<Renderer> Renderers = new List<Renderer>();
         public readonly List<SpringJoint> SpringJoints = new List<SpringJoint>();
         public readonly List<SpringCollider> SpringColliders = new List<SpringCollider>();
+
+        Transform[] restT;
+        Vector3[] restP;
+        Quaternion[] restR;
+        Vector3[] restS;
+
+        /// <summary>Remembers the T-pose so retargeting can be set up again later.</summary>
+        public void CaptureRest()
+        {
+            restT = Root.GetComponentsInChildren<Transform>(true);
+            restP = new Vector3[restT.Length];
+            restR = new Quaternion[restT.Length];
+            restS = new Vector3[restT.Length];
+            for (int i = 0; i < restT.Length; i++)
+            {
+                restP[i] = restT[i].localPosition;
+                restR[i] = restT[i].localRotation;
+                restS[i] = restT[i].localScale;
+            }
+        }
+
+        public void RestoreRest()
+        {
+            if (restT == null) return;
+            for (int i = 0; i < restT.Length; i++)
+            {
+                if (restT[i] == null || restT[i] == Root.transform) continue;
+                restT[i].localPosition = restP[i];
+                restT[i].localRotation = restR[i];
+                restT[i].localScale = restS[i];
+            }
+        }
     }
 
     /// <summary>
@@ -33,7 +65,7 @@ namespace VRoidSisyphus
         public readonly Dictionary<string, int> HumanBones;
         readonly Texture2D[] textures;
         readonly AlphaMap[] alphaMaps;
-        readonly MaterialFactory materials;
+        MaterialFactory materials;
         readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
 
         public VrmAsset(string path, MaterialFactory materialFactory)
@@ -152,6 +184,25 @@ namespace VRoidSisyphus
             // triangles whose texture is (almost) fully transparent everywhere are invisible anyway
             threshold = (d.Alpha == AlphaKind.Cutout ? d.Cutoff : 0.02f) / factor;
             return alphaMaps[ti];
+        }
+
+        public ShadingMode Shading { get { return materials.Mode; } }
+
+        /// <summary>Rebuilds every material with another shading mode. Returns old -> new.</summary>
+        public Dictionary<Material, Material> SwitchShading(ShadingMode mode)
+        {
+            var map = new Dictionary<Material, Material>();
+            materials = new MaterialFactory(mode, materials.Template, materials.Smoothness);
+            if (builtMaterials == null) return map;
+            var old = builtMaterials;
+            builtMaterials = null;
+            for (int i = 0; i < old.Length; i++)
+            {
+                if (old[i] == null) continue;
+                var m = GetMaterial(i < Glb.Materials.Count ? i : -1);
+                map[old[i]] = m;
+            }
+            return map;
         }
 
         public bool MaterialNeedsBackfaces(int index)
@@ -385,6 +436,7 @@ namespace VRoidSisyphus
             model.RestMaxY = maxY;
 
             // humanoid avatar (model must be at rest pose, root at identity)
+            model.CaptureRest();
             model.HumanAvatar = BuildAvatar(model);
 
             // spring bones
@@ -481,15 +533,27 @@ namespace VRoidSisyphus
                         int jc, wc;
                         var j = glb.ReadInts(Json.Int(attrs, "JOINTS_0", -1), out jc);
                         var w = glb.ReadFloats(Json.Int(attrs, "WEIGHTS_0", -1), out wc);
+                        int jointCount = Json.Arr(glb.Skins[skinIndex], "joints").Count;
+                        var pi4 = new int[4];
+                        var pw4 = new float[4];
                         for (int v = 0; v < count; v++)
                         {
-                            float w0 = w[v * 4], w1 = w[v * 4 + 1], w2 = w[v * 4 + 2], w3 = w[v * 4 + 3];
-                            float sum = w0 + w1 + w2 + w3;
-                            if (sum > 1e-6f) { w0 /= sum; w1 /= sum; w2 /= sum; w3 /= sum; } else { w0 = 1; }
+                            // Unity wants valid indices and weights sorted from largest to smallest.
+                            float sum = 0f;
+                            for (int k = 0; k < 4; k++)
+                            {
+                                int ji = j[v * 4 + k];
+                                float wi = w[v * 4 + k];
+                                if (ji < 0 || ji >= jointCount || !(wi > 0f)) { ji = 0; wi = 0f; }
+                                pi4[k] = ji; pw4[k] = wi; sum += wi;
+                            }
+                            if (sum > 1e-6f) for (int k = 0; k < 4; k++) pw4[k] /= sum;
+                            else { pw4[0] = 1f; pw4[1] = pw4[2] = pw4[3] = 0f; }
+                            Array.Sort(pw4, pi4);
                             weights.Add(new BoneWeight
                             {
-                                boneIndex0 = j[v * 4], boneIndex1 = j[v * 4 + 1], boneIndex2 = j[v * 4 + 2], boneIndex3 = j[v * 4 + 3],
-                                weight0 = w0, weight1 = w1, weight2 = w2, weight3 = w3
+                                boneIndex0 = pi4[3], boneIndex1 = pi4[2], boneIndex2 = pi4[1], boneIndex3 = pi4[0],
+                                weight0 = pw4[3], weight1 = pw4[2], weight2 = pw4[1], weight3 = pw4[0]
                             });
                         }
                     }

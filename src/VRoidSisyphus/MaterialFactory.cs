@@ -38,6 +38,9 @@ namespace VRoidSisyphus
         readonly Material template;
         readonly float smoothness;
         Shader lit, unlit, unlitCutout, unlitBlend;
+        public ShadingMode Mode { get { return mode; } }
+        public Material Template { get { return template; } }
+        public float Smoothness { get { return smoothness; } }
         bool urp;
 
         public MaterialFactory(ShadingMode mode, Material template, float smoothness)

@@ -29,6 +29,6 @@ cp "$ROOT/LICENSE" "$OUT/licenses/VRoidSisyphus-MIT.txt"
 # CRLF line endings for Notepad
 for f in "$OUT/VRoidSisyphus-README.txt" "$OUT/VRoidAvatars/PUT_YOUR_VRM_FILE_HERE.txt"; do sed -i 's/$/\r/' "$f"; done
 
-rm -f "$ROOT/release/VRoidSisyphus-v1.0.0.zip"
-(cd "$OUT" && zip -qr -X "$ROOT/release/VRoidSisyphus-v1.0.0.zip" .)
-echo "Built $ROOT/release/VRoidSisyphus-v1.0.0.zip"
+rm -f "$ROOT/release/VRoidSisyphus-v1.0.1.zip"
+(cd "$OUT" && zip -qr -X "$ROOT/release/VRoidSisyphus-v1.0.1.zip" .)
+echo "Built $ROOT/release/VRoidSisyphus-v1.0.1.zip"

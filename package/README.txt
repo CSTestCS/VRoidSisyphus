@@ -1,4 +1,4 @@
-VRoid Sisyphus  v1.0.0
+VRoid Sisyphus  v1.0.1
 ======================
 Swap Sisyphus for your own VRoid / VRM avatar in "The Game of Sisyphus" (Steam).
 The avatar plays Sisyphus' animations, keeps its own body proportions, and is
@@ -24,6 +24,7 @@ KEYS (in game)
 F9  Avatar on/off (compare with the original Sisyphus)
 F8  Reload the .vrm (after you replace the file, no restart needed)
 F7  Next avatar (if you put several .vrm files into VRoidAvatars)
+F6  Next shading mode (Lit / Unlit / Sisyphus shader) + writes a report to BepInEx\LogOutput.log
 
 
 SETTINGS (optional)

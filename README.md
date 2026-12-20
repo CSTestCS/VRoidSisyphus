@@ -10,7 +10,7 @@ A mod for **The Game of Sisyphus** (Steam) that swaps Sisyphus for your own VRoi
 
 ## Download & install
 
-**[release/VRoidSisyphus-v1.0.0.zip](release/VRoidSisyphus-v1.0.0.zip)** is the finished mod. The loader (BepInEx 5) is included.
+**[release/VRoidSisyphus-v1.0.1.zip](release/VRoidSisyphus-v1.0.1.zip)** is the finished mod. The loader (BepInEx 5) is included.
 
 1. Steam → right-click *The Game of Sisyphus* → **Manage → Browse local files**.
 2. Extract **everything** in the zip into that folder, next to `The Game of Sisyphus.exe`.
